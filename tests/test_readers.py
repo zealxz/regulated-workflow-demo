@@ -30,6 +30,22 @@ class ReaderTests(unittest.TestCase):
             self.assertIn("row[1].Threshold", fields)
             self.assertIn("release.approved", fields)
 
+    def test_malformed_csv_quotes_fail_visibly(self):
+        for content in ('Field,Value\nStatus,"Active\n', 'Field,Value\nStatus,"Active"oops\n'):
+            with self.subTest(content=content), tempfile.TemporaryDirectory() as temp_dir:
+                path = Path(temp_dir) / "bad.csv"
+                path.write_text(content, encoding="utf-8")
+                with self.assertRaisesRegex(InputError, "could not parse CSV bad.csv"):
+                    read_documents(path)
+
+    def test_csv_preserves_valid_multiline_and_escaped_quotes(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "valid.csv"
+            path.write_text('Field,Value\nNote,"Line one\nLine ""two"""\n', encoding="utf-8")
+            document = read_documents(path)[0]
+            values = {item.field: item.value for item in document.evidence}
+            self.assertEqual('Line one\nLine "two"', values["row[1].Value"])
+
     def test_malformed_json_has_actionable_error(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             path = Path(temp_dir) / "bad.json"

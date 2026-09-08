@@ -16,6 +16,14 @@ PDF_PROOF = PROJECT_ROOT / "outputs" / "pdf-extract"
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_malformed_csv_returns_input_error_without_creating_outputs(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source = Path(temp_dir) / "bad.csv"
+            source.write_text('Field,Value\nStatus,"Active\n', encoding="utf-8")
+            output_dir = Path(temp_dir) / "output"
+            self.assertEqual(2, main(["extract", str(source), "--output-dir", str(output_dir)]))
+            self.assertFalse(output_dir.exists())
+
     def test_extract_generates_review_artifacts_without_network(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             output_dir = Path(temp_dir) / "extract"

@@ -160,7 +160,7 @@ def _parse_text(source_id: str, text: str, page: int = 1) -> List[EvidenceItem]:
 
 def _parse_csv(source_id: str, text: str) -> List[EvidenceItem]:
     try:
-        reader = csv.DictReader(io.StringIO(text, newline=""))
+        reader = csv.DictReader(io.StringIO(text, newline=""), strict=True)
         headers = reader.fieldnames
         if not headers:
             raise InputError("%s has no CSV header" % source_id)
